@@ -6,10 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { RotateCcw, Plus, X, AlertCircle } from 'lucide-react';
 import { useState } from 'react';
+import { PresetsPanel } from '@/components/PresetsPanel';
+import { useLanguage } from '@/hooks/useLanguage';
 
 export default function Options() {
   const { options, updateOption, resetOptions, setOptions } = useOptions();
   const [newBlacklist, setNewBlacklist] = useState('');
+  const { t } = useLanguage();
 
   const handleAddBlacklist = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter' && newBlacklist.trim()) {
@@ -55,7 +58,7 @@ export default function Options() {
     <div className="max-w-4xl mx-auto p-6 lg:p-8 space-y-8 pb-20">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Configuration</h1>
+          <h1 className="text-3xl font-bold tracking-tight">{t('Options')}</h1>
           <p className="text-muted-foreground mt-1">
             Customize how RTLCSS processes your stylesheets. Options apply immediately to the playground.
           </p>
@@ -65,6 +68,8 @@ export default function Options() {
           Reset to Defaults
         </Button>
       </div>
+
+      <PresetsPanel currentOptions={options} setOptions={setOptions} />
 
       <div className="grid gap-6 md:grid-cols-2">
         <Card>

@@ -8,6 +8,7 @@ import Playground from '@/pages/Playground';
 import Options from '@/pages/Options';
 import Directives from '@/pages/Directives';
 import About from '@/pages/About';
+import { LanguageProvider } from '@/hooks/useLanguage';
 
 const queryClient = new QueryClient();
 
@@ -31,12 +32,14 @@ function Router() {
 function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
-        <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
-          <Router />
-        </WouterRouter>
-        <Toaster />
-      </TooltipProvider>
+      <LanguageProvider>
+        <TooltipProvider>
+          <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, '')}>
+            <Router />
+          </WouterRouter>
+          <Toaster />
+        </TooltipProvider>
+      </LanguageProvider>
     </QueryClientProvider>
   );
 }

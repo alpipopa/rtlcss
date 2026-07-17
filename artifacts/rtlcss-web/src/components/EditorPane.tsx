@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react';
 import CodeMirror from '@uiw/react-codemirror';
 import { css } from '@codemirror/lang-css';
-import { oneDark } from '@codemirror/theme-one-dark';
+import * as allThemes from '@uiw/codemirror-themes-all';
 import { useTheme } from '@/hooks/useTheme';
 import { Loader2 } from 'lucide-react';
+import { EditorTheme } from '@/hooks/useEditorTheme';
 
 interface EditorPaneProps {
   value: string;
@@ -13,6 +14,7 @@ interface EditorPaneProps {
   error?: string | null;
   placeholder?: string;
   className?: string;
+  themeName?: EditorTheme;
 }
 
 export function EditorPane({
@@ -23,6 +25,7 @@ export function EditorPane({
   error,
   placeholder,
   className = '',
+  themeName = 'oneDark',
 }: EditorPaneProps) {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -32,6 +35,7 @@ export function EditorPane({
   }, []);
 
   const extensions = [css()];
+  const selectedTheme = theme === 'dark' ? allThemes[themeName] || allThemes.oneDark : 'light';
 
   return (
     <div className={`flex flex-col h-full bg-background border border-border rounded-md overflow-hidden ${className}`}>
@@ -43,7 +47,7 @@ export function EditorPane({
           <CodeMirror
             value={value}
             height="100%"
-            theme={theme === 'dark' ? oneDark : 'light'}
+            theme={selectedTheme}
             extensions={extensions}
             onChange={onChange}
             readOnly={readOnly}

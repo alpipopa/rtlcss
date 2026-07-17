@@ -19,7 +19,7 @@ export interface RTLCSSOptions {
   }>;
 }
 
-const defaultOptions: RTLCSSOptions = {
+export const defaultOptions: RTLCSSOptions = {
   autoRename: false,
   autoRenameStrict: false,
   clean: true,

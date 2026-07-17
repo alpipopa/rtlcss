@@ -1,43 +1,44 @@
-import { useState, useEffect } from 'react';
-import rtlcss from 'rtlcss';
+import { useState, useEffect, useRef } from 'react';
 import { RTLCSSOptions } from './useOptions';
 
 export function useRTLCSS(input: string, options: RTLCSSOptions) {
   const [output, setOutput] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [stats, setStats] = useState({ transformTime: 0, changedLines: 0 });
+  const [isProcessing, setIsProcessing] = useState(false);
+  const workerRef = useRef<Worker | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        const start = performance.now();
-        // convert blacklist array to object record
-        const blacklistObj = options.blacklist.reduce((acc, curr) => {
-          if (curr.trim()) acc[curr.trim()] = true;
-          return acc;
-        }, {} as Record<string, boolean>);
-
-        const config = {
-          ...options,
-          blacklist: blacklistObj
-        };
-
-        const result = rtlcss.process(input, config);
-        const end = performance.now();
-        
-        setOutput(result);
+    workerRef.current = new Worker(new URL('../workers/rtlcss.worker.ts', import.meta.url), { type: 'module' });
+    
+    workerRef.current.onmessage = (e) => {
+      setIsProcessing(false);
+      if (e.data.success) {
+        setOutput(e.data.output);
         setError(null);
-        setStats({
-          transformTime: Math.round(end - start),
-          changedLines: 0 // Optional: implement a diff counter if needed
-        });
-      } catch (err: any) {
-        setError(err.message || 'Error processing CSS');
+        if (e.data.stats) {
+          setStats(prev => ({ ...prev, ...e.data.stats }));
+        }
+      } else {
+        setError(e.data.error);
+      }
+    };
+
+    return () => {
+      workerRef.current?.terminate();
+    };
+  }, []);
+
+  useEffect(() => {
+    setIsProcessing(true);
+    const timer = setTimeout(() => {
+      if (workerRef.current) {
+        workerRef.current.postMessage({ css: input, options });
       }
     }, 300);
 
     return () => clearTimeout(timer);
   }, [input, options]);
 
-  return { output, error, stats };
+  return { output, error, stats, isProcessing };
 }

@@ -1,0 +1,95 @@
+import { useState, useEffect } from 'react';
+import CodeMirror from '@uiw/react-codemirror';
+import { css } from '@codemirror/lang-css';
+import { oneDark } from '@codemirror/theme-one-dark';
+import { useTheme } from '@/hooks/useTheme';
+import { Loader2 } from 'lucide-react';
+
+interface EditorPaneProps {
+  value: string;
+  onChange?: (value: string) => void;
+  readOnly?: boolean;
+  label: string;
+  error?: string | null;
+  placeholder?: string;
+  className?: string;
+}
+
+export function EditorPane({
+  value,
+  onChange,
+  readOnly = false,
+  label,
+  error,
+  placeholder,
+  className = '',
+}: EditorPaneProps) {
+  const { theme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  const extensions = [css()];
+
+  return (
+    <div className={`flex flex-col h-full bg-background border border-border rounded-md overflow-hidden ${className}`}>
+      <div className="flex items-center justify-between px-4 py-2 border-b border-border bg-muted/30">
+        <span className="text-sm font-medium text-foreground">{label}</span>
+      </div>
+      <div className="relative flex-1 overflow-hidden group">
+        {mounted ? (
+          <CodeMirror
+            value={value}
+            height="100%"
+            theme={theme === 'dark' ? oneDark : 'light'}
+            extensions={extensions}
+            onChange={onChange}
+            readOnly={readOnly}
+            editable={!readOnly}
+            placeholder={placeholder}
+            className="h-full font-mono text-sm editor-wrapper"
+            basicSetup={{
+              lineNumbers: true,
+              highlightActiveLineGutter: true,
+              highlightSpecialChars: true,
+              history: true,
+              foldGutter: true,
+              drawSelection: true,
+              dropCursor: true,
+              allowMultipleSelections: true,
+              indentOnInput: true,
+              syntaxHighlighting: true,
+              bracketMatching: true,
+              closeBrackets: true,
+              autocompletion: true,
+              rectangularSelection: true,
+              crosshairCursor: true,
+              highlightActiveLine: true,
+              highlightSelectionMatches: true,
+              closeBracketsKeymap: true,
+              defaultKeymap: true,
+              searchKeymap: true,
+              historyKeymap: true,
+              foldKeymap: true,
+              completionKeymap: true,
+              lintKeymap: true,
+            }}
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center bg-background">
+            <Loader2 className="w-6 h-6 animate-spin text-muted-foreground" />
+          </div>
+        )}
+        
+        {error && (
+          <div className="absolute bottom-0 left-0 right-0 p-3 text-sm text-destructive-foreground bg-destructive/90 backdrop-blur-sm border-t border-destructive shadow-lg font-mono z-10 transition-all">
+            <div className="font-bold mb-1">Syntax Error</div>
+            {error}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

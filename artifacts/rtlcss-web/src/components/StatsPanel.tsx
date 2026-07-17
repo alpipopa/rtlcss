@@ -16,9 +16,9 @@ export function StatsPanel({ input, output, transformTime }: StatsPanelProps) {
   const outputBytes = new Blob([output]).size;
   const rtlDirectives = (input.match(/\/\*rtl:/g) || []).length;
 
-  const propertyMatches = input.match(/(margin|padding|float|text-align|border|left|right|clear)[^:]*:/g) || [];
+  const propertyMatches: string[] = input.match(/(margin|padding|float|text-align|border|left|right|clear)[^:]*:/g) ?? [];
   const propCounts: Record<string, number> = {};
-  propertyMatches.forEach(p => {
+  propertyMatches.forEach((p: string) => {
     const name = p.replace(':', '').trim();
     propCounts[name] = (propCounts[name] || 0) + 1;
   });

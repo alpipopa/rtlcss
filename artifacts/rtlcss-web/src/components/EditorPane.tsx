@@ -4,7 +4,7 @@ import { css } from '@codemirror/lang-css';
 import * as allThemes from '@uiw/codemirror-themes-all';
 import { useTheme } from '@/hooks/useTheme';
 import { Loader2 } from 'lucide-react';
-import { EditorTheme } from '@/hooks/useEditorTheme';
+import type { EditorTheme } from '@/hooks/useEditorTheme';
 
 interface EditorPaneProps {
   value: string;
@@ -25,7 +25,7 @@ export function EditorPane({
   error,
   placeholder,
   className = '',
-  themeName = 'oneDark',
+  themeName = 'dracula',
 }: EditorPaneProps) {
   const { theme } = useTheme();
   const [mounted, setMounted] = useState(false);
@@ -35,7 +35,9 @@ export function EditorPane({
   }, []);
 
   const extensions = [css()];
-  const selectedTheme = theme === 'dark' ? allThemes[themeName] || allThemes.oneDark : 'light';
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const allThemesMap = allThemes as Record<string, any>;
+  const selectedTheme = theme === 'dark' ? (allThemesMap[themeName] ?? allThemesMap['dracula']) : 'light';
 
   return (
     <div className={`flex flex-col h-full bg-background border border-border rounded-md overflow-hidden ${className}`}>

@@ -1,36 +1,52 @@
-# [Project name]
+# RTLCSS Web
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+أداة ويب احترافية وكاملة لتحويل CSS من اتجاه اليسار-لليمين (LTR) إلى اليمين-لليسار (RTL) باستخدام مكتبة RTLCSS.
 
 ## Run & Operate
 
-- `pnpm --filter @workspace/api-server run dev` — run the API server (port 5000)
-- `pnpm run typecheck` — full typecheck across all packages
-- `pnpm run build` — typecheck + build all packages
-- `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
-- `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
-- Required env: `DATABASE_URL` — Postgres connection string
+- `pnpm --filter @workspace/rtlcss-web run dev` — تشغيل التطبيق (workflow مُدار)
+- `pnpm --filter @workspace/rtlcss-web run typecheck` — فحص TypeScript
 
 ## Stack
 
 - pnpm workspaces, Node.js 24, TypeScript 5.9
-- API: Express 5
-- DB: PostgreSQL + Drizzle ORM
-- Validation: Zod (`zod/v4`), `drizzle-zod`
-- API codegen: Orval (from OpenAPI spec)
-- Build: esbuild (CJS bundle)
+- React + Vite (react-vite artifact at `/`)
+- rtlcss v4 + postcss — تحويل CSS في المتصفح
+- @uiw/react-codemirror + @codemirror/lang-css — محرر الكود
+- @uiw/codemirror-themes-all — 46 ثيماً للمحرر
+- diff — عرض الفروقات
+- csso — ضغط CSS
+- js-beautify — تنسيق CSS
+- file-saver — تنزيل الملفات
+- react-resizable-panels — أجزاء قابلة للتغيير الحجم
+- recharts — مخطط الإحصائيات
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- `artifacts/rtlcss-web/src/pages/` — الصفحات الأربع (Playground, Options, Directives, About)
+- `artifacts/rtlcss-web/src/hooks/` — الـ hooks الأساسية
+- `artifacts/rtlcss-web/src/components/` — المكونات (DiffViewer, VisualPreview, StatsPanel...)
+- `artifacts/rtlcss-web/src/workers/rtlcss.worker.ts` — Web Worker للتحويل
+- `artifacts/rtlcss-web/src/lib/` — البيانات (examples, directives)
+- `artifacts/rtlcss-web/src/types/modules.d.ts` — تعريفات TypeScript لـ csso و rtlcss
 
-## Architecture decisions
+## Features (15)
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
-
-## Product
-
-_Describe the high-level user-facing capabilities of this app once they exist._
+1. مشاركة عبر URL — ترميز الحالة في hash
+2. Diff View — تمييز ملوّن للتغييرات
+3. معاينة مرئية — iframes LTR vs RTL
+4. رفع الملفات — سحب وإفلات CSS
+5. استيراد من رابط — عبر CORS proxy
+6. إعدادات مسبقة (Presets)
+7. لوحة إحصائيات بمخطط recharts
+8. سجل التحويلات السابقة
+9. اختصارات لوحة المفاتيح
+10. مولّد كود (Node.js / CLI / PostCSS)
+11. واجهة عربية RTL كاملة
+12. 46 ثيماً للمحرر
+13. Web Worker للأداء
+14. ضغط CSS (csso)
+15. تنسيق تلقائي (js-beautify)
 
 ## User preferences
 
@@ -38,8 +54,6 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
-
-## Pointers
-
-- See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details
+- تحذيرات `path`/`fs`/`source-map-js` في المتصفح مقبولة — PostCSS يستخدم Node internals لكن Vite يؤمّن stubs تلقائياً
+- لا تستخدم `oneDark` كاسم ثيم من `@uiw/codemirror-themes-all` — الأسماء الصحيحة في `THEME_LABELS` بـ `useEditorTheme.ts`
+- ملفات `.ts` التي تحتوي JSX يجب أن تكون `.tsx`

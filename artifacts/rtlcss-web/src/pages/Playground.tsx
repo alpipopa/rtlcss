@@ -96,6 +96,7 @@ export default function Playground() {
       }, 2000); // debounce history additions
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [output, error, input]);
 
   // Handle minification

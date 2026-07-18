@@ -8,6 +8,7 @@ import Playground from '@/pages/Playground';
 import Options from '@/pages/Options';
 import Directives from '@/pages/Directives';
 import About from '@/pages/About';
+import Analysis from '@/pages/Analysis';
 import { LanguageProvider } from '@/hooks/useLanguage';
 
 const queryClient = new QueryClient();
@@ -22,6 +23,7 @@ function Router() {
           <Route path="/options" component={Options} />
           <Route path="/directives" component={Directives} />
           <Route path="/about" component={About} />
+          <Route path="/analysis" component={Analysis} />
           <Route component={NotFound} />
         </Switch>
       </main>

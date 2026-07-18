@@ -29,11 +29,19 @@ import { useKeyboardShortcuts } from '@/hooks/useKeyboardShortcuts';
 import { useEditorTheme, EditorTheme } from '@/hooks/useEditorTheme';
 import { css as beautifyCSS } from 'js-beautify';
 import { minify } from 'csso';
+import { LanguageSelector, compileToCSS } from '@/components/LanguageSelector';
+import { BatchConvertDialog } from '@/components/BatchConvertDialog';
+import { PluginPlaygroundDialog } from '@/components/PluginPlaygroundDialog';
+import { GistDialog } from '@/components/GistDialog';
+import { EmbedDialog } from '@/components/EmbedDialog';
+import { TwitterShareButton } from '@/components/TwitterShareButton';
 
 export default function Playground() {
   const [input, setInput] = useState('');
+  const [language, setLanguage] = useState<'css' | 'scss'>('css');
+  const compiledInput = compileToCSS(input, language);
   const { options } = useOptions();
-  const { output, error, stats, isProcessing } = useRTLCSS(input, options);
+  const { output, error, stats, isProcessing } = useRTLCSS(compiledInput, options);
   const { toast } = useToast();
   const [location] = useLocation();
   const { t } = useLanguage();
@@ -48,6 +56,7 @@ export default function Playground() {
   const [minifiedOutput, setMinifiedOutput] = useState('');
   const [minifiedStats, setMinifiedStats] = useState({ before: 0, after: 0 });
   const [isDragging, setIsDragging] = useState(false);
+  const [showInlineDiff, setShowInlineDiff] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Initialize or handle share hash
@@ -82,6 +91,13 @@ export default function Playground() {
     
     return () => window.removeEventListener('restore-history', handleRestore as EventListener);
   }, []);
+
+  // Dispatch analysis update event for the Analysis page
+  useEffect(() => {
+    if (output) {
+      window.dispatchEvent(new CustomEvent('rtlcss-analysis-update', { detail: { input: compiledInput, output } }));
+    }
+  }, [compiledInput, output]);
 
   // Update history on valid output
   useEffect(() => {
@@ -217,6 +233,10 @@ export default function Playground() {
 
           <div className="w-px h-4 bg-border mx-1" />
 
+          <LanguageSelector language={language} onChange={setLanguage} />
+
+          <div className="w-px h-4 bg-border mx-1" />
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground">
@@ -257,7 +277,10 @@ export default function Playground() {
             </TooltipTrigger>
             <TooltipContent>{t('Format')}</TooltipContent>
           </Tooltip>
-          
+
+          <BatchConvertDialog options={options} />
+          <PluginPlaygroundDialog inputCSS={compiledInput} />
+          <GistDialog css={finalOutput} onImport={setInput} />
           <CodeSnippetDialog options={options} />
         </div>
 
@@ -320,12 +343,29 @@ export default function Playground() {
 
           <Tooltip>
             <TooltipTrigger asChild>
+              <Button
+                variant={showInlineDiff ? "secondary" : "ghost"}
+                size="icon"
+                className="h-8 w-8 text-muted-foreground hover:text-foreground"
+                onClick={() => setShowInlineDiff(d => !d)}
+              >
+                <GitCompare className="h-4 w-4" />
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>Inline Diff</TooltipContent>
+          </Tooltip>
+
+          <Tooltip>
+            <TooltipTrigger asChild>
               <Button variant="ghost" size="icon" className="h-8 w-8 text-muted-foreground hover:text-foreground" onClick={handleShare}>
                 <Share2 className="h-4 w-4" />
               </Button>
             </TooltipTrigger>
             <TooltipContent>{t('Share')}</TooltipContent>
           </Tooltip>
+
+          <EmbedDialog css={input} options={options} />
+          <TwitterShareButton css={input} transformTime={stats.transformTime} />
 
           <div className="w-px h-4 bg-border mx-1 hidden sm:block" />
 
@@ -354,6 +394,7 @@ export default function Playground() {
                 placeholder="/* Paste your LTR CSS here or load an example */"
                 className="rounded-none border-0 border-r"
                 themeName={editorTheme}
+                enableAutocomplete
               />
             </Panel>
             
@@ -372,6 +413,8 @@ export default function Playground() {
                   error={error}
                   className="rounded-none border-0"
                   themeName={editorTheme}
+                  showInlineDiff={showInlineDiff}
+                  inputCSSForDiff={compiledInput}
                 />
               )}
             </Panel>

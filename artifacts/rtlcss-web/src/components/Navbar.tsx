@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'wouter';
-import { Moon, Sun, Settings, BookOpen, Info, Code2, Github, Languages, Keyboard, Clock } from 'lucide-react';
+import { Moon, Sun, Settings, BookOpen, Info, Code2, Github, Languages, BarChart2 } from 'lucide-react';
 import { useTheme } from '@/hooks/useTheme';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -19,6 +19,7 @@ export function Navbar() {
     { href: '/options', label: t('Options'), icon: Settings },
     { href: '/directives', label: t('Directives'), icon: BookOpen },
     { href: '/about', label: t('About'), icon: Info },
+    { href: '/analysis', label: 'Analysis', icon: BarChart2 },
   ];
 
   return (
